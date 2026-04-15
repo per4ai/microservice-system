@@ -1,0 +1,72 @@
+services:
+  discovery-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: discovery-server
+    ports:
+      - "8761:8761"
+    networks:
+      - microservice-network
+
+  postgres-db:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_DB=customerdb
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=password
+    ports:
+      - "5432:5432"
+    networks:
+      - microservice-network
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: api-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka/
+    depends_on:
+      - discovery-server
+    networks:
+      - microservice-network
+
+  customer-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: customer-service
+    ports:
+      - "8081:8081"
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka/
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres-db:5432/customerdb
+      - SPRING_DATASOURCE_USERNAME=user
+      - SPRING_DATASOURCE_PASSWORD=password
+      - SPRING_JPA_HIBERNATE_DDL_AUTO=validate
+    depends_on:
+      - discovery-server
+      - postgres-db
+    networks:
+      - microservice-network
+
+  order-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: order-service
+    ports:
+      - "8082:8082"
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://discovery-server:8761/eureka/
+    depends_on:
+      - discovery-server
+    networks:
+      - microservice-network
+
+networks:
+  microservice-network:
+    driver: bridge
