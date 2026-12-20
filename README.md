@@ -1,6 +1,6 @@
 # Microservice System
 
-For a visual documentation page, open [`docs/index.html`](docs/index.html).
+For a visual documentation page, open https://per4ai.github.io/microservice-system/.
 
 A Spring Boot microservice demo built with Java 21 and Spring Cloud. The system uses Eureka for service discovery, an API gateway for routing, PostgreSQL for customer data, and OpenFeign for service-to-service communication.
 
